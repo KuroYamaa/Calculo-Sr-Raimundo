@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Mercadorias</title>
+  <style>
+    :root {
+      --fundo: #f3f4f6;
+      --cartao: #ffffff;
+      --texto: #1c2230;
+      --suave: #667085;
+      --borda: #d6dae1;
+      --destaque: #1d4ed8;
+      --destaque-claro: #e6edfd;
+      --texto-botao: #ffffff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fundo: #111318;
+        --cartao: #1a1d24;
+        --texto: #e6e8ec;
+        --suave: #9aa1ad;
+        --borda: #2d323c;
+        --destaque: #7aa2ff;
+        --destaque-claro: #1c2540;
+        --texto-botao: #111318;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--fundo);
+      color: var(--texto);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 32px 16px 48px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin: 0 0 4px;
+    }
+
+    .subtitulo {
+      color: var(--suave);
+      margin: 0 0 24px;
+    }
+
+    .cartao {
+      background: var(--cartao);
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin: 0 0 16px;
+    }
+
+    /* ---------- Campos ---------- */
+    .campo { margin-bottom: 14px; }
+
+    .campo label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .linha {
+      display: flex;
+      gap: 8px;
+    }
+
+    .entrada {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--borda);
+      border-radius: 8px;
+      background: var(--cartao);
+      overflow: hidden;
+    }
+
+    .entrada:focus-within {
+      border-color: var(--destaque);
+      box-shadow: 0 0 0 3px var(--destaque-claro);
+    }
+
+    .entrada input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--texto);
+      font-size: 1rem;
+      padding: 10px 12px;
+    }
+
+    .prefixo,
+    .sufixo {
+      color: var(--suave);
+      font-size: 0.95rem;
+      padding: 0 12px;
+    }
+
+    .prefixo { padding-right: 0; }
+
+    select {
+      border: 1px solid var(--borda);
+      border-radius: 8px;
+      background: var(--cartao);
+      color: var(--texto);
+      font-size: 0.95rem;
+      padding: 0 8px;
+    }
+
+    /* ---------- Botões ---------- */
+    .botoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    button {
+      border: 1px solid var(--borda);
+      background: var(--cartao);
+      color: var(--texto);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--destaque); }
+
+    button.principal {
+      background: var(--destaque);
+      border-color: var(--destaque);
+      color: var(--texto-botao);
+      font-weight: 600;
+    }
+
+    button.link {
+      border: none;
+      background: none;
+      color: var(--destaque);
+      padding: 10px 4px;
+      text-decoration: underline;
+    }
+
+    /* ---------- Resultado ---------- */
+    .valor {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 0;
+    }
+
+    .valor + .valor { border-top: 1px solid var(--borda); }
+
+    .valor strong {
+      font-size: 1.4rem;
+      color: var(--destaque);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    details { margin-top: 14px; }
+
+    summary {
+      cursor: pointer;
+      color: var(--destaque);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    td {
+      padding: 7px 0;
+      border-bottom: 1px solid var(--borda);
+      vertical-align: top;
+    }
+
+    td:last-child {
+      text-align: right;
+      white-space: nowrap;
+      padding-left: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    td small {
+      display: block;
+      color: var(--suave);
+    }
+
+    .rodape {
+      color: var(--suave);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Calculadora de Mercadorias</h1>
+    <p class="subtitulo">Valor do fardo e da unidade com frete e substituição.</p>
+
+    <form id="formulario" class="cartao" autocomplete="off">
+      <h2>Preencha os dados</h2>
+
+      <div class="campo">
+        <label for="peso">Peso da mercadoria</label>
+        <div class="linha">
+          <div class="entrada">
+            <input id="peso" type="text" inputmode="decimal" placeholder="ex.: 2">
+            <span class="sufixo">kg</span>
+          </div>
+          <select id="tipoPeso" aria-label="O peso é">
+            <option value="unidade">por unidade</option>
+            <option value="fardo">do fardo todo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="valorFardo">Valor do fardo</label>
+        <div class="entrada">
+          <span class="prefixo">R$</span>
+          <input id="valorFardo" type="text" inputmode="decimal" placeholder="ex.: 93,00">
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="quantia">Quantia no fardo</label>
+        <div class="entrada">
+          <input id="quantia" type="text" inputmode="decimal" placeholder="ex.: 15">
+          <span class="sufixo">un</span>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="pctEstado">Porcentagem do estado de compra</label>
+        <div class="entrada">
+          <input id="pctEstado" type="text" inputmode="decimal" placeholder="ex.: 12">
+          <span class="sufixo">%</span>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="iva">IVA da mercadoria</label>
+        <div class="entrada">
+          <input id="iva" type="text" inputmode="decimal" placeholder="ex.: 26,5">
+          <span class="sufixo">%</span>
+        </div>
+      </div>
+
+      <div class="botoes">
+        <button type="submit" class="principal">Calcular</button>
+        <button type="button" id="btnLimpar">Limpar</button>
+        <button type="button" id="btnExemplo" class="link">Usar exemplo</button>
+      </div>
+    </form>
+
+    <section class="cartao">
+      <h2>Resultado</h2>
+
+      <div class="valor">
+        <span>Valor do fardo com frete e substituição</span>
+        <strong id="resFardo">—</strong>
+      </div>
+
+      <div class="valor">
+        <span>Valor da unidade</span>
+        <strong id="resUnidade">—</strong>
+      </div>
+
+      <details id="detalhes" hidden>
+        <summary>Ver o passo a passo do cálculo</summary>
+        <table>
+          <tbody id="passos"></tbody>
+        </table>
+      </details>
+    </section>
+
+    <p class="rodape" id="rodape"></p>
+  </main>
+
+  <script>
+    // ===== Valores fixos do cálculo (mude aqui se precisar) =====
+    const FRETE_POR_KG = 0.35;    // Frete = peso do fardo × 0,35
+    const ALIQUOTA_INTERNA = 20;  // Valor Y = Valor X × 20%
+    const REDUCAO_ICMS = 65;      // Valor ICMS = Valor Z − 65%
+
+    const campos = ['peso', 'valorFardo', 'quantia', 'pctEstado', 'iva'];
+
+    // Lê o número de um campo aceitando vírgula (ex.: 26,5 ou 1.250,90)
+    function lerNumero(id) {
+      let texto = document.getElementById(id).value.replace(/[^\d.,-]/g, '');
+      if (texto === '') return null;
+      if (texto.includes(',')) texto = texto.replace(/\./g, '').replace(',', '.');
+      const numero = Number(texto);
+      return Number.isFinite(numero) ? numero : null;
+    }
+
+    function reais(valor) {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function numero(valor) {
+      return valor.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+    }
+
+    function mostrarVazio() {
+      document.getElementById('resFardo').textContent = '—';
+      document.getElementById('resUnidade').textContent = '—';
+      document.getElementById('detalhes').hidden = true;
+    }
+
+    function calcular() {
+      const peso = lerNumero('peso');
+      const valorFardo = lerNumero('valorFardo');
+      const quantia = lerNumero('quantia');
+      const pctEstado = lerNumero('pctEstado');
+      const iva = lerNumero('iva');
+      const pesoPorUnidade = document.getElementById('tipoPeso').value === 'unidade';
+
+      const faltaAlgo = [peso, valorFardo, quantia, pctEstado, iva].some(v => v === null);
+      if (faltaAlgo || quantia <= 0) {
+        mostrarVazio();
+        return;
+      }
+
+      const pesoFardo = pesoPorUnidade ? peso * quantia : peso;
+      const frete = pesoFardo * FRETE_POR_KG;
+      const valorX = (valorFardo + frete) * (1 + iva / 100);
+      const valorY = valorX * (ALIQUOTA_INTERNA / 100);
+      const icmsEstado = valorFardo * (pctEstado / 100);
+      const valorZ = valorY - icmsEstado;
+      const valorIcms = Math.max(0, valorZ * (1 - REDUCAO_ICMS / 100)); // se der negativo, fica 0
+      const fardoFinal = valorFardo + valorIcms + frete;
+      const unidade = fardoFinal / quantia;
+
+      document.getElementById('resFardo').textContent = reais(fardoFinal);
+      document.getElementById('resUnidade').textContent = reais(unidade);
+
+      const passos = [
+        ['Peso do fardo', pesoPorUnidade ? `${numero(peso)} kg × ${numero(quantia)} un` : 'informado', `${numero(pesoFardo)} kg`],
+        ['Frete', `${numero(pesoFardo)} kg × ${numero(FRETE_POR_KG)}`, reais(frete)],
+        ['Valor X', `(fardo + frete) + IVA de ${numero(iva)}%`, reais(valorX)],
+        ['Valor Y', `Valor X × ${ALIQUOTA_INTERNA}%`, reais(valorY)],
+        ['ICMS do estado', `${reais(valorFardo)} × ${numero(pctEstado)}%`, reais(icmsEstado)],
+        ['Valor Z', 'Valor Y − ICMS do estado', reais(valorZ)],
+        ['Valor ICMS', `Valor Z − ${REDUCAO_ICMS}%`, reais(valorIcms)],
+        ['Valor do fardo', 'fardo + ICMS + frete', reais(fardoFinal)],
+        ['Valor da unidade', `fardo ÷ ${numero(quantia)} un`, reais(unidade)]
+      ];
+
+      document.getElementById('passos').innerHTML = passos
+        .map(([nome, conta, valor]) => `<tr><td>${nome}<small>${conta}</small></td><td>${valor}</td></tr>`)
+        .join('');
+      document.getElementById('detalhes').hidden = false;
+    }
+
+    function limpar() {
+      campos.forEach(id => (document.getElementById(id).value = ''));
+      document.getElementById('tipoPeso').value = 'unidade';
+      calcular();
+    }
+
+    function usarExemplo() {
+      document.getElementById('peso').value = '2';
+      document.getElementById('tipoPeso').value = 'unidade';
+      document.getElementById('valorFardo').value = '93';
+      document.getElementById('quantia').value = '15';
+      document.getElementById('pctEstado').value = '12';
+      document.getElementById('iva').value = '26,5';
+      calcular();
+    }
+
+    const formulario = document.getElementById('formulario');
+    formulario.addEventListener('input', calcular);
+    formulario.addEventListener('change', calcular);
+    formulario.addEventListener('submit', evento => {
+      evento.preventDefault();
+      calcular();
+    });
+    document.getElementById('btnLimpar').addEventListener('click', limpar);
+    document.getElementById('btnExemplo').addEventListener('click', usarExemplo);
+
+    document.getElementById('rodape').textContent =
+      `Frete: ${reais(FRETE_POR_KG)} por kg · Alíquota: ${ALIQUOTA_INTERNA}% · Redução: ${REDUCAO_ICMS}%`;
+  </script>
+</body>
+</html>
